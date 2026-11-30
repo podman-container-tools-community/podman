@@ -36,57 +36,14 @@ runtime (**crun** or runc), and sets up networks with **netavark** (plus
 These come from your distribution; the packages depend on them. The configuration in
 `/etc/containers` (`registries.conf`, `policy.json`, the seccomp profile) comes from the
 distribution's `containers-common` (`golang-github-containers-common` on Debian and
-Ubuntu).
+Ubuntu, `libcontainers-common` on openSUSE).
 
 ## Install
 
-### apt (Debian, Ubuntu)
+### Packages
 
-The apt repository follows the newest upstream release. It needs apt 2.3.10 or newer
-(Debian 12, Ubuntu 22.04 and later) for the inline key in the sources file:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/podman-container-tools-community/podman/main/packaging/apt/podman.sources |
-  sudo tee /etc/apt/sources.list.d/podman.sources
-sudo apt update
-sudo apt install podman
-```
-
-The repository only serves the newest release: after a new upstream release, the `.deb`
-URLs in an older cached index are gone (404), so run `sudo apt update` before
-`apt install` or `apt upgrade`. To stay on one release, replace
-`releases/latest/download` in the URI with `releases/download/vX.Y.Z`.
-
-The runtime helpers come from the distribution, so older distribution releases may
-ship versions that are too old for current podman; check upstream's release notes for
-the minimum netavark, conmon and crun versions. In particular, **Podman 6 needs
-netavark and aardvark-dns 2.0 and the configuration files of containers-common 0.68**
-(upstream's 6.0.0 release notes). The Podman 6 packages depend on those versions, so
-they refuse to install on a distribution that still ships netavark 1.x (Debian 13 does);
-such a distribution can run the Podman 5 packages.
-
-The packages use epoch 6, so they stay installed when the distribution ships its own
-podman update. To go back to the distribution's package, remove the source and run
-`sudo apt install --allow-downgrades podman=<version>`.
-
-### rpm (Fedora, RHEL, openSUSE)
-
-There is no dnf repository. Download the package from the release, check its signature
-(`dnf install` does not check local files) and install it:
-
-```sh
-sudo rpm --import https://raw.githubusercontent.com/podman-container-tools-community/podman/main/packaging/gpg.asc
-rpm -K podman-6.1.4-1.x86_64.rpm
-sudo dnf install ./podman-6.1.4-1.x86_64.rpm
-```
-
-`rpm -K` has to report `signatures OK`. The packages use epoch 6 (Fedora's podman has
-epoch 5), so `dnf upgrade` does not switch back to the distribution's podman. They
-also replace Fedora's `podman-remote` and `podmansh` packages.
-
-The deb and rpm packages and the apt repository are signed with the GPG key in
-[`packaging/gpg.asc`](packaging/gpg.asc)
-(`59E1 335F 8162 F5DF FE1D  4DA9 7243 E2C2 DA62 80BC`).
+The packages are published through the
+[distribution](https://github.com/podman-container-tools-community/distribution) repository.
 
 ### Binaries
 
@@ -187,10 +144,10 @@ compiled from podman's source:
   bundles) is listed in `static-libraries.spdx.json`, which is in the archive and in the
   image under `/usr/share/sbom/podman/`, and merged into both SBOMs. The image's SBOM:
   `docker buildx imagetools inspect ghcr.io/podman-container-tools-community/podman:v6.1.4 --format '{{ json .SBOM }}'`.
-- The apt repository metadata (`InRelease`) and the rpm packages are additionally signed
-  with a GPG key, because apt and rpm cannot verify sigstore signatures; apt verifies
-  the deb packages through the checksums in the signed `InRelease`. The key is kept in
-  this repository's secrets and used only by the release workflow.
+- The deb and rpm packages are additionally GPG-signed for apt and rpm, which cannot
+  verify sigstore signatures; the
+  [distribution](https://github.com/podman-container-tools-community/distribution)
+  repository documents the key.
 - Every release is built with the newest stable Go, not the minimum in upstream's
   `go.mod` (exceptions are listed in [`.github/actions/setup`](.github/actions/setup/action.yaml)).
   The Go version used is recorded in each binary (`go version -m`).
@@ -209,8 +166,9 @@ they cannot be built verifiably.
 
 New upstream releases are picked up automatically, usually within six hours. Each
 release is built and tested ([`test/`](test)) before anything is published, then
-released here with binaries, packages, the apt repository and images on `ghcr.io`, all
-signed.
+released here with binaries, packages and images on `ghcr.io`, all signed. The
+distribution repository adds the packages to its APT and RPM indices within about two
+hours.
 
 Image tags: `vX.Y.Z` and `vX.Y.Z-immutable` always, `vX.Y` for the newest release of a
 minor, `vX` for the newest release of a major and `latest` for the newest upstream
@@ -321,11 +279,6 @@ Compared to a distribution package, the static `podman` has:
   and catatonit (for pods' infra containers) are separate programs, partly in C and
   Rust, and are not part of this build. Older distributions may ship versions that are
   too old for current podman.
-- **The apt repository serves only the newest release.** Its sources point at
-  `releases/latest/download`, so once a new upstream release is published, the `.deb`
-  URLs in a cached index return 404 until `sudo apt update` runs (see
-  [apt](#apt-debian-ubuntu)). This is by design; there is no package pool with older
-  releases.
 - **Linux only**, `amd64` and `arm64`. No `podman machine` (macOS, Windows).
 
 ## Reproduce locally

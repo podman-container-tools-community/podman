@@ -88,12 +88,12 @@ it all for a small fix.
 - The image is Alpine with BusyBox `sh`; do not add Bash. The binary has no GPG
   signing (verification works), no libsubid and no NSS; these are accepted limitations
   of a static musl build and documented in `README.md`.
-- Known limitation, by design: the apt repository lives in the GitHub release that
-  `latest` points to (`releases/latest/download`), so `.deb` URLs from a cached index
-  return 404 after a new release until `apt update` runs. A rolling package-pool
-  release that keeps older packages was considered and not chosen; don't add one
-  without the maintainer's decision. It is documented under "Limitations" in
-  `README.md`.
+- apt and dnf get the packages through the
+  [distribution](https://github.com/podman-container-tools-community/distribution)
+  repository, which lists the `.deb` and `.rpm` assets of every release. Don't add an
+  apt index or other repository metadata to the releases here; install instructions for
+  apt and dnf belong in that repository's `README.md`. Renaming or removing a package
+  asset breaks its index there.
 - Signing identities are the workflow file at `refs/heads/main`: `release.yaml` for
   `checksums.txt`, `images.yaml` for every image. `release.yaml` and `rebuild.yaml`
   must keep running on `main` only, and images are signed only inside `images.yaml`; a
@@ -171,8 +171,6 @@ test/                                bats tests for the binaries and the image; 
 .github/workflows/images.yaml        called by release.yaml and rebuild.yaml: image build, test, push, signing
 .github/workflows/rebuild.yaml       weekly and on image changes: rebuild images from released binaries
 .github/linters/                     actionlint, zizmor, codespell and gitleaks configuration for super-linter
-packaging/gpg.asc                    public GPG key for packages and the apt repository
-packaging/apt/podman.sources         apt source for the latest release
 packaging/image/                     containers.conf drop-ins and storage.conf for the image
 packaging/package/                   containers.conf drop-in installed by the packages
 renovate.json                        base image, action, mise tool, libseccomp and systemd updates
@@ -235,8 +233,8 @@ mise.toml, mise.lock                 zig, goreleaser, syft, cosign and bats, ins
   builds the image for the tests, so the image build is exercised on every pull request.
 - The release is signed keyless with cosign through GitHub OIDC: the checksum file
   (`checksums.txt.sigstore.json`) and the image. A GitHub build provenance attestation
-  is created for every file in `checksums.txt`. The apt repository and rpm packages are
-  also signed with the GPG key from the repository secrets.
+  is created for every file in `checksums.txt`. The deb and rpm packages are also signed
+  with the GPG key from the repository secrets.
 - SBOMs: goreleaser runs syft on every archive (`<archive>.sbom.json`), and
   `hack/build-image.sh` builds the image with `--sbom=true` (BuildKit's syft scanner).
   syft sees the Go modules but not the C code linked into `podman`, so
@@ -331,15 +329,14 @@ Conventions:
   pipeline and signed as `release.yaml@refs/heads/main`. The release's tag never moves
   and carries no pipeline state; the pipeline commit is in the release notes
   (`PIPELINE_COMMIT`). It runs `test.yaml` first, then creates the draft release with
-  binaries, packages, apt repository, signatures and attestations, calls `images.yaml`
+  binaries, packages, signatures and attestations, calls `images.yaml`
   for the images on `ghcr.io` and publishes the release only when those are pushed.
   Image tags: `vX.Y.Z` and `vX.Y.Z-immutable` always, `vX.Y` for the newest release of a
   minor, `vX` for the newest release of a major and `latest` for the newest upstream
-  release, all by version. The `latest` rule also makes a release GitHub's latest (and
-  with it the apt repository's). Both are decided right before they are applied
-  (`hack/build-image.sh` before the push, the `publish` job before publishing), never at
-  the start of a run: a run still going when upstream releases a newer version must not
-  move them back to its own.
+  release, all by version. The `latest` rule also makes a release GitHub's latest. Both
+  are decided right before they are applied (`hack/build-image.sh` before the push, the
+  `publish` job before publishing), never at the start of a run: a run still going when
+  upstream releases a newer version must not move them back to its own.
   `vX.Y.Z-immutable` is pushed only by the release itself and never moves: it is a copy
   of the signed manifest list, made after the signature, so a retried run finds a signed
   tag and keeps it.
