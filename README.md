@@ -345,11 +345,11 @@ GITHUB_REPOSITORY_OWNER=podman-container-tools-community GITHUB_REPOSITORY=podma
 
 The libseccomp version and checksum are those in [`hack/build-sysroot.sh`](hack/build-sysroot.sh).
 With the same Go version (see `go version -m`), the binaries are bit-for-bit identical.
-How to run the tests is described in [`AGENTS.md`](AGENTS.md).
+How to run the tests is described under
+[Build and test locally](CONTRIBUTING.md#build-and-test-locally) in `CONTRIBUTING.md`.
 
 ## Contributing
 
 Bug reports and pull requests are welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) explains
-how to report a problem, what changes we accept and how to propose one. How the build
-works, how to run the tests and the release workflows are described in
-[`AGENTS.md`](AGENTS.md).
+how to report a problem, what changes we accept and how to propose one. It also holds the
+rules and describes how the build, the tests and the release workflows work.
