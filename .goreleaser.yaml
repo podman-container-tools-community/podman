@@ -259,7 +259,8 @@ nfpms:
       signature:
         key_file: '{{ envOrDefault "GPG_KEY_PATH" "" }}'
     overrides:
-      # Debian and Ubuntu ship the configuration in golang-github-containers-common.
+      # Debian and Ubuntu ship the configuration in golang-github-containers-common,
+      # openSUSE in libcontainers-common, versioned by date, so it is not version-checked.
       # containers-common is a dependency, not a recommendation: without its
       # policy.json every pull fails, and apt --no-install-recommends and dnf
       # install_weak_deps=False leave it out.
@@ -286,7 +287,7 @@ nfpms:
           - (crun or runc)
           - netavark # podman6: netavark >= 2:2.0.0
           - passt
-          - containers-common # podman6: containers-common >= 5:0.68.0
+          - (containers-common or libcontainers-common) # podman6: (containers-common >= 5:0.68.0 or libcontainers-common)
         recommends:
           - aardvark-dns # podman6: aardvark-dns >= 2:2.0.0
           - catatonit
@@ -317,7 +318,7 @@ signs:
     artifacts: checksum
 
 release:
-  # Published by release.yaml once the apt repository files are uploaded.
+  # Published by release.yaml once the images are pushed.
   draft: true
   replace_existing_draft: true
   # The checkout's origin is upstream; releases go to this repository instead.
