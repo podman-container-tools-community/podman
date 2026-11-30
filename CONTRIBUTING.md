@@ -171,7 +171,6 @@ test/                                bats tests for the binaries and the image; 
 .github/workflows/images.yaml        called by release.yaml and rebuild.yaml: image build, test, push, signing
 .github/workflows/rebuild.yaml       weekly and on image changes: rebuild images from released binaries
 .github/linters/                     actionlint, zizmor, codespell and gitleaks configuration for super-linter
-packaging/gpg.asc                    public GPG key for the packages (the distribution repository uses it too)
 packaging/image/                     containers.conf drop-ins and storage.conf for the image
 packaging/package/                   containers.conf drop-in installed by the packages
 renovate.json                        base image, action, mise tool, libseccomp and systemd updates

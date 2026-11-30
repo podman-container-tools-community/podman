@@ -249,8 +249,8 @@ nfpms:
         dst: /usr/share/fish/vendor_completions.d/podman-remote.fish
       - src: LICENSE
         dst: /usr/share/doc/podman/LICENSE
-    # Signed with the repository's GPG key (packaging/gpg.asc) when GPG_KEY_PATH is set;
-    # the passphrase comes from NFPM_PASSPHRASE.
+    # Signed with the GPG key of the distribution repository (its packaging/gpg.asc) when
+    # GPG_KEY_PATH is set; the passphrase comes from NFPM_PASSPHRASE.
     rpm:
       group: Applications/System
       signature:
