@@ -40,31 +40,13 @@ Ubuntu, `libcontainers-common` on openSUSE).
 
 ## Install
 
-### Packages (apt, dnf, rpm)
+### Packages
 
 The packages are published through the
-[distribution](https://github.com/podman-container-tools-community/distribution)
-repository: APT and RPM repositories for skopeo, buildah and podman that keep every
-release installable. Its `README.md` has the setup for Debian, Ubuntu, Fedora and RHEL,
-how to install an older release, how to install a single `.rpm` without a repository
-(openSUSE and others) and how to switch back to the distribution's package.
+[distribution](https://github.com/podman-container-tools-community/distribution) repository.
 
-The packages use epoch 6 (Fedora's podman has epoch 5), so `apt upgrade` and
-`dnf upgrade` do not switch back to the distribution's podman. They also replace
-Fedora's `podman-remote` and `podmansh` packages.
-
-The runtime helpers come from the distribution, so older distribution releases may
-ship versions that are too old for current podman; check upstream's release notes for
-the minimum netavark, conmon and crun versions. In particular, **Podman 6 needs
-netavark and aardvark-dns 2.0 and the configuration files of containers-common 0.68**
-(upstream's 6.0.0 release notes). The Podman 6 packages depend on those versions, so
-they refuse to install on a distribution that still ships netavark 1.x (Debian 13 does);
-such a distribution can run the Podman 5 packages
-(`sudo apt install podman=6:5.8.11`, then `sudo apt-mark hold podman`).
-
-The deb and rpm packages are signed with the GPG key that the distribution repository
-publishes ([`packaging/gpg.asc`](https://github.com/podman-container-tools-community/distribution/blob/main/packaging/gpg.asc),
-`59E1 335F 8162 F5DF FE1D  4DA9 7243 E2C2 DA62 80BC`) and that signs its indices too.
+The runtime helpers come from the distribution. Podman 6 needs netavark and aardvark-dns
+2.0 and containers-common 0.68, so on older distributions such as Debian 13 use Podman 5.
 
 ### Binaries
 
