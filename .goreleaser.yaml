@@ -191,7 +191,10 @@ archives:
 # not template dependencies, so for 6.x the setup action replaces the lines marked
 # "# podman6:" with the versioned requirement after the marker. The rpm versions carry
 # the Fedora epochs (containers-common 5, netavark and aardvark-dns 2); without them
-# the comparison is against epoch 0 and matches any version.
+# the comparison is against epoch 0 and matches any version. EL9 ships netavark and
+# aardvark-dns 1.17 with epoch 3, which a plain ">= 2:2.0.0" accepts, so the rpm
+# requirement takes 2.0 or newer within epoch 2, or 2.0 or newer from epoch 3 on (EL10
+# uses epoch 4). dnf on EL9 then keeps Podman 5 instead of installing a broken Podman 6.
 nfpms:
   - id: podman
     ids: [podman, podman-remote]
@@ -285,11 +288,11 @@ nfpms:
         dependencies:
           - conmon
           - (crun or runc)
-          - netavark # podman6: netavark >= 2:2.0.0
+          - netavark # podman6: ((netavark >= 2:2.0.0 with netavark < 3:0) or netavark >= 3:2.0.0)
           - passt
           - (containers-common or libcontainers-common) # podman6: (containers-common >= 5:0.68.0 or libcontainers-common)
         recommends:
-          - aardvark-dns # podman6: aardvark-dns >= 2:2.0.0
+          - aardvark-dns # podman6: ((aardvark-dns >= 2:2.0.0 with aardvark-dns < 3:0) or aardvark-dns >= 3:2.0.0)
           - catatonit
           - shadow-utils-subid
           - fuse-overlayfs
