@@ -14,11 +14,6 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 # adds one layer on top of Alpine's.
 FROM --platform=$BUILDPLATFORM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS delta
 ARG TARGETARCH
-# Podman 6 needs netavark 2 and the configuration files of containers-common 0.68
-# (container-libs in Alpine), and 3.24 ships netavark 1.17 and containers-common
-# 0.64: true takes netavark, aardvark-dns and container-libs from the edge community
-# repository instead.
-ARG NETAVARK_FROM_EDGE=""
 SHELL ["/bin/ash", "-euo", "pipefail", "-c"]
 # Versions come from the Alpine release the base image pins; apk cannot pin older ones,
 # because the repositories only keep the newest.
@@ -33,18 +28,13 @@ case "${TARGETARCH}" in
   *) echo "unsupported architecture ${TARGETARCH}" >&2; exit 1 ;;
 esac
 touch /marker
-netavark="netavark aardvark-dns containers-common"
-if [ "${NETAVARK_FROM_EDGE}" = true ]; then
-  echo "@edge https://dl-cdn.alpinelinux.org/alpine/edge/community" >> /rootfs/etc/apk/repositories
-  netavark="netavark@edge aardvark-dns@edge container-libs@edge"
-fi
 # shadow-subids: newuidmap and newgidmap (file capabilities) for rootless.
 # fuse-overlayfs: rootless overlay where the kernel's is not allowed.
-# shellcheck disable=SC2086 # netavark holds three package names
+# container-libs: the configuration in /etc/containers (containers-common).
 # git as in upstream's image: it serves podman build from Git URLs.
 apk --root /rootfs --arch "${arch}" --no-cache --no-scripts add \
-  conmon crun ${netavark} passt catatonit fuse-overlayfs shadow-subids \
-  iptables nftables tzdata git
+  conmon crun netavark aardvark-dns container-libs passt catatonit fuse-overlayfs \
+  shadow-subids iptables nftables tzdata git
 
 # Ubuntu's AppArmor profiles for passt and pasta attach by path to
 # /usr/bin/{passt,pasta}{,.avx2} and are written for the host's binaries: 24.04's passt
