@@ -16,8 +16,7 @@
 # VERSION (also needed to pick the archives of a <release dir>), REVISION (the upstream
 # commit) and CREATED (its date, RFC 3339) are set by the workflows.
 # Needs Docker with buildx (a docker-container builder for --push), jq and, for --push,
-# cosign, the GitHub CLI (GH_TOKEN) and a login to the registry. In a release dir,
-# VERSION also picks the Alpine repositories (see Dockerfile).
+# cosign, the GitHub CLI (GH_TOKEN) and a login to the registry.
 set -euo pipefail
 
 NAME=podman
@@ -81,15 +80,8 @@ if [[ "${#platforms[@]}" -eq 0 ]]; then
   exit 1
 fi
 
-# Podman 6 needs netavark 2 and container-libs from Alpine edge (Dockerfile).
-major="${VERSION:-$(jq -r .tag "${src}/metadata.json")}"
-major="${major#v}"
-edge=""
-if ((${major%%.*} >= 6)); then
-  edge=true
-fi
 build() {
-  docker buildx build --quiet --build-arg NETAVARK_FROM_EDGE="${edge}" -f "${repo}/Dockerfile" "$@" "${ctx}" >/dev/null
+  docker buildx build --quiet -f "${repo}/Dockerfile" "$@" "${ctx}" >/dev/null
 }
 
 case "${mode}" in
@@ -168,6 +160,11 @@ case "${mode}" in
     immutable="${target}:${VERSION}-immutable"
     if existing="$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "${immutable}" 2>&1)"; then
       echo "::notice::${immutable} exists already (${existing}) and is kept" >&2
+      # A release that was started again after its first run pushed the images: the
+      # release's files are from this run, the -immutable image from the first.
+      if [[ "${existing}" != "${digest}" ]]; then
+        echo "::warning::${immutable} (${existing}) is not the image pushed now (${digest}): it is from an earlier run of this release" >&2
+      fi
     elif grep -qiE 'not found|MANIFEST_UNKNOWN' <<<"${existing}"; then
       docker buildx imagetools create -t "${immutable}" "${target}@${digest}"
     else
