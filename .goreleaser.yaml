@@ -267,10 +267,14 @@ nfpms:
       # containers-common is a dependency, not a recommendation: without its
       # policy.json every pull fails, and apt --no-install-recommends and dnf
       # install_weak_deps=False leave it out.
+      # crun, not "crun or runc": the runc of Docker (containerd.io) satisfies the
+      # alternative, so apt and dnf leave out crun, and podman then fails on Ubuntu
+      # 26.04 with Docker installed. Where crun is too old (Debian 12, Ubuntu 24.04),
+      # the distribution repository's install.sh switches to runc.
       deb:
         dependencies:
           - conmon
-          - crun | runc
+          - crun
           - netavark # podman6: netavark (>= 2.0.0)
           - passt
           - golang-github-containers-common | containers-common # podman6: golang-github-containers-common (>= 0.68) | containers-common (>= 0.68)
@@ -287,7 +291,7 @@ nfpms:
       rpm:
         dependencies:
           - conmon
-          - (crun or runc)
+          - crun
           - netavark # podman6: ((netavark >= 2:2.0.0 with netavark < 3:0) or netavark >= 3:2.0.0)
           - passt
           - (containers-common or libcontainers-common) # podman6: (containers-common >= 5:0.68.0 or libcontainers-common)
@@ -337,7 +341,7 @@ release:
 
     `podman` is linked statically against musl and libseccomp (cgo, zig as C compiler), with tags `seccomp systemd apparmor grpcnotrace containers_image_openpgp exclude_graphdriver_btrfs`.
     `podman-remote`, `quadlet` and `rootlessport` are built without cgo.
-    podman needs conmon, crun (or runc), netavark and passt from your distribution.
+    podman needs conmon, crun, netavark and passt from your distribution.
     Known limitations: logs and events cannot be read from journald (use the k8s-file log driver and file events, the packages' default), no GPG signing, no libsubid; see the README.
     Sources were fetched from proxy.golang.org and verified against sum.golang.org;
     check with `go version -m podman-linux-amd64`.
