@@ -14,6 +14,11 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 # adds one layer on top of Alpine's.
 FROM --platform=$BUILDPLATFORM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS delta
 ARG TARGETARCH
+# Alpine 3.25 ships netavark and aardvark-dns 2, which upstream supports only with
+# Podman 6, and the configuration of containers-common 0.70: true takes netavark,
+# aardvark-dns 1.17 and containers-common 0.64 from Alpine 3.24 for Podman 5. 3.24's
+# community repository gets no more updates, but 1.17 is upstream's last 1.x anyway.
+ARG NETAVARK_1=""
 SHELL ["/bin/ash", "-euo", "pipefail", "-c"]
 # Versions come from the Alpine release the base image pins; apk cannot pin older ones,
 # because the repositories only keep the newest.
@@ -28,13 +33,19 @@ case "${TARGETARCH}" in
   *) echo "unsupported architecture ${TARGETARCH}" >&2; exit 1 ;;
 esac
 touch /marker
+netavark="netavark aardvark-dns container-libs"
+if [ "${NETAVARK_1}" = true ]; then
+  echo "@v3.24 https://dl-cdn.alpinelinux.org/alpine/v3.24/community" >> /rootfs/etc/apk/repositories
+  netavark="netavark@v3.24 aardvark-dns@v3.24 containers-common@v3.24"
+fi
 # shadow-subids: newuidmap and newgidmap (file capabilities) for rootless.
 # fuse-overlayfs: rootless overlay where the kernel's is not allowed.
-# container-libs: the configuration in /etc/containers (containers-common).
+# container-libs (containers-common in 3.24): the configuration in /etc/containers.
+# shellcheck disable=SC2086 # netavark holds three package names
 # git as in upstream's image: it serves podman build from Git URLs.
 apk --root /rootfs --arch "${arch}" --no-cache --no-scripts add \
-  conmon crun netavark aardvark-dns container-libs passt catatonit fuse-overlayfs \
-  shadow-subids iptables nftables tzdata git
+  conmon crun ${netavark} passt catatonit fuse-overlayfs shadow-subids \
+  iptables nftables tzdata git
 
 # Ubuntu's AppArmor profiles for passt and pasta attach by path to
 # /usr/bin/{passt,pasta}{,.avx2} and are written for the host's binaries: 24.04's passt

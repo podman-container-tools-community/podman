@@ -90,3 +90,18 @@ in_image() {
   expect_output "ok
 built"
 }
+
+# netavark 2 is only supported with Podman 6 (Dockerfile, NETAVARK_1).
+@test "netavark major matches the podman major" {
+  run -0 --separate-stderr docker run --rm "${IMAGE}" podman --version
+  podman_major="${output##* }"
+  podman_major="${podman_major%%.*}"
+  run -0 --separate-stderr docker run --rm "${IMAGE}" /usr/libexec/podman/netavark --version
+  netavark_major="${output##* }"
+  netavark_major="${netavark_major%%.*}"
+  if ((podman_major >= 6)); then
+    [[ "${netavark_major}" == 2 ]]
+  else
+    [[ "${netavark_major}" == 1 ]]
+  fi
+}

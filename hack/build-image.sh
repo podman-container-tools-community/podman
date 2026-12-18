@@ -16,7 +16,8 @@
 # VERSION (also needed to pick the archives of a <release dir>), REVISION (the upstream
 # commit) and CREATED (its date, RFC 3339) are set by the workflows.
 # Needs Docker with buildx (a docker-container builder for --push), jq and, for --push,
-# cosign, the GitHub CLI (GH_TOKEN) and a login to the registry.
+# cosign, the GitHub CLI (GH_TOKEN) and a login to the registry. In a release dir,
+# VERSION also picks netavark's major version (see Dockerfile).
 set -euo pipefail
 
 NAME=podman
@@ -80,8 +81,15 @@ if [[ "${#platforms[@]}" -eq 0 ]]; then
   exit 1
 fi
 
+# netavark 2 is only supported with Podman 6; older releases get netavark 1 (Dockerfile).
+major="${VERSION:-$(jq -r .tag "${src}/metadata.json")}"
+major="${major#v}"
+netavark1=""
+if ((${major%%.*} < 6)); then
+  netavark1=true
+fi
 build() {
-  docker buildx build --quiet -f "${repo}/Dockerfile" "$@" "${ctx}" >/dev/null
+  docker buildx build --quiet --build-arg NETAVARK_1="${netavark1}" -f "${repo}/Dockerfile" "$@" "${ctx}" >/dev/null
 }
 
 case "${mode}" in
