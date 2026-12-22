@@ -55,7 +55,7 @@ shell completions.
 ### Image
 
 `ghcr.io/podman-container-tools-community/podman` carries the same static release
-binaries (`podman`, `podman-remote`, `quadlet` and `rootlessport`) on Alpine 3.24, set up
+binaries (`podman`, `podman-remote`, `quadlet` and `rootlessport`) on Alpine, set up
 like upstream's `quay.io/podman/stable` and used the same way: no entrypoint, BusyBox `sh`
 (no `bash`) as the default command, `root` or the rootless `podman` user (UID 1000).
 
@@ -74,7 +74,9 @@ docker run --rm --user podman --device /dev/fuse \
 
 conmon, crun, netavark, aardvark-dns, passt, catatonit, fuse-overlayfs, `git`
 and the configuration in `/etc/containers` (container-libs) come from the Alpine release
-the image is based on, for Podman 5 and 6 alike. As upstream:
+the image is based on. Podman 5 images take netavark and aardvark-dns 1.17 and the
+configuration of containers-common 0.64 from Alpine 3.24 instead: upstream supports
+netavark 2 only with Podman 6. As upstream:
 
 - containers share the outer container's namespaces
   ([`packaging/image/containers.conf`](packaging/image/containers.conf)), and rootless
@@ -182,7 +184,7 @@ commit. The release's Git tag in this repository only anchors the GitHub release
 points at the repository's first commit) and never moves.
 
 Images are rebuilt without a new release when the Alpine base image or its packages
-change: weekly for the newest release of the last five minors, and after changes to the image
+change: weekly for the newest release of the last five minors and of each major, and after changes to the image
 definition. The images and tags of older minors stay as
 they were last built. A rebuild takes the released archives, checks them against the
 cosign-signed `checksums.txt` and builds the image with the current `Dockerfile`, so the
