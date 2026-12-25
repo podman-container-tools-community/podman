@@ -5,14 +5,14 @@
 # linux/<arch>/<binaries> and packaging/image/.
 # Pinned by version and index digest so image builds stay reproducible; Renovate bumps it
 # (both FROM lines name the same image).
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS base
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS base
 
 # Everything that has to run happens here, on the build host's platform, so no emulation
 # is needed: apk installs the target architecture's packages into a copy of the target's
 # file system, without their scripts (a modprobe for fuse-overlayfs and triggers that the
 # base image has already run). Only what changed ends up in /delta, so the final image
 # adds one layer on top of Alpine's.
-FROM --platform=$BUILDPLATFORM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS delta
+FROM --platform=$BUILDPLATFORM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS delta
 ARG TARGETARCH
 # Alpine 3.25 ships netavark and aardvark-dns 2, which upstream supports only with
 # Podman 6, and the configuration of containers-common 0.70: true takes netavark,
