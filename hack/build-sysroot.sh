@@ -25,7 +25,7 @@ mkdir -p "${sysroot}"
 
 command -v gperf >/dev/null || sudo apt-get install -y --no-install-recommends gperf
 tarball="${work}/libseccomp-${LIBSECCOMP_VERSION#v}.tar.gz"
-curl -fsSLo "${tarball}" \
+curl -fsSL --retry 5 -o "${tarball}" \
   "https://github.com/seccomp/libseccomp/releases/download/${LIBSECCOMP_VERSION}/libseccomp-${LIBSECCOMP_VERSION#v}.tar.gz"
 sha256sum --check --strict <<<"${LIBSECCOMP_SHA256}  ${tarball}"
 mkdir "${work}/src"
@@ -45,6 +45,6 @@ done
 echo "systemd ${SYSTEMD_VERSION} (${SYSTEMD_COMMIT})"
 mkdir -p "${sysroot}/include/systemd"
 for header in _sd-common.h sd-daemon.h sd-id128.h sd-journal.h; do
-  curl -fsSLo "${sysroot}/include/systemd/${header}" \
+  curl -fsSL --retry 5 -o "${sysroot}/include/systemd/${header}" \
     "https://raw.githubusercontent.com/systemd/systemd/${SYSTEMD_COMMIT}/src/systemd/${header}"
 done
