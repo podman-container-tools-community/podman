@@ -15,8 +15,8 @@ set -euo pipefail
 LIBSECCOMP_VERSION=v2.6.2
 LIBSECCOMP_SHA256=6b845d352c6d7887d8d134c43d86850d40f5dcee11ad1675c18197ae4d869d42
 # renovate: datasource=github-tags depName=systemd/systemd
-SYSTEMD_VERSION=v262.2
-SYSTEMD_COMMIT=63511d7283d7d0e2a2fc28075481afaf1a7be8f5
+SYSTEMD_VERSION=v263
+SYSTEMD_COMMIT=43cffb16c8aa4da3a4511c8636e3ec925fab15c3
 
 sysroot="$(realpath -m "$1")"
 work="$(mktemp -d)"
